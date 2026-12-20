@@ -297,6 +297,7 @@ export class TeslaFiAPICaller extends ProjectUtils {
 	private lastRawJson: string | null = null;
 	private lastLocation: string | null = null;
 	private lastSpeedKmh = 0;
+	private pollInFlight = false;
 
 	/**
 	 * constructor
@@ -316,6 +317,41 @@ export class TeslaFiAPICaller extends ProjectUtils {
 		this.lastRawJson = null;
 		this.lastLocation = null;
 		this.lastSpeedKmh = 0;
+	}
+
+	/**
+	 * Whether a regular interval poll is currently in flight.
+	 *
+	 * @returns true while a poll started by PollIfIdle() has not finished yet
+	 */
+	get isPollInFlight(): boolean {
+		return this.pollInFlight;
+	}
+
+	/**
+	 * Clears the in-flight flag of the regular interval poll (e.g. on adapter unload).
+	 */
+	resetPollInFlight(): void {
+		this.pollInFlight = false;
+	}
+
+	/**
+	 * Runs a regular data poll unless the previous regular poll is still in flight.
+	 * Car commands call ReadTeslaFi(command) directly and are never blocked by this guard.
+	 *
+	 * @returns result of ReadTeslaFi(), or null if the tick was skipped because a poll is still running
+	 */
+	async PollIfIdle(): Promise<boolean | null> {
+		if (this.pollInFlight) {
+			this.adapter.log.debug("previous TeslaFi poll still in flight - skipping this interval tick");
+			return null;
+		}
+		this.pollInFlight = true;
+		try {
+			return await this.ReadTeslaFi();
+		} finally {
+			this.pollInFlight = false;
+		}
 	}
 
 	/**

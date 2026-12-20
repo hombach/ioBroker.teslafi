@@ -216,6 +216,7 @@ class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
     lastRawJson = null;
     lastLocation = null;
     lastSpeedKmh = 0;
+    pollInFlight = false;
     constructor(adapter) {
         super(adapter);
         this.queryUrl = "https://www.teslafi.com/feed.php?token=";
@@ -225,6 +226,25 @@ class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
         this.lastRawJson = null;
         this.lastLocation = null;
         this.lastSpeedKmh = 0;
+    }
+    get isPollInFlight() {
+        return this.pollInFlight;
+    }
+    resetPollInFlight() {
+        this.pollInFlight = false;
+    }
+    async PollIfIdle() {
+        if (this.pollInFlight) {
+            this.adapter.log.debug("previous TeslaFi poll still in flight - skipping this interval tick");
+            return null;
+        }
+        this.pollInFlight = true;
+        try {
+            return await this.ReadTeslaFi();
+        }
+        finally {
+            this.pollInFlight = false;
+        }
     }
     SetupCommandStates() {
         if (this.adapter.config.UseCarCommands) {
