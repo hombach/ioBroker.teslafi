@@ -121,6 +121,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 ### **WORK IN PROGRESS**
 
+- (HombachC) less CPU and database load: states are created only once (object cache) and read-only states are only written when their value changes; faster empty check for state reads
 - (HombachC) updated @iobroker/testing to 6.3.4
 - (HombachC) updated dependencies
 
