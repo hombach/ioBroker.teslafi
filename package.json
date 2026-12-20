@@ -23,9 +23,7 @@
     "node": ">= 22.18.0"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
-    "axios": "^1.22.0",
-    "date-fns": "^4.4.0"
+    "@iobroker/adapter-core": "^3.4.3"
   },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",

@@ -1,15 +1,13 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TeslaFiAPICaller = void 0;
-const axios_1 = __importDefault(require("axios"));
-const date_fns_1 = require("date-fns");
+exports.formatLocalDateTime = formatLocalDateTime;
+exports.convertUnixToLocalTime = convertUnixToLocalTime;
+exports.calculateEndTimeFromNow = calculateEndTimeFromNow;
 const geofence_1 = require("./geofence");
 const projectUtils_1 = require("./projectUtils");
 const MILES_TO_KM = 1.609344;
-const axiosInstance = axios_1.default.create({});
+const DEFAULT_UPDATE_TIMEOUT_MS = 5000;
 const stVD = {
     Date: { key: `Date`, desc: `Last connection to your Tesla`, value: "" },
     display_name: {
@@ -194,22 +192,39 @@ const stVCom = {
     set_charge_limit: { key: `Set-Charge-Limit`, desc: `set charging SoC limit`, command: `set_charge_limit&charge_limit_soc` },
     set_charge_amps: { key: `Set-Charge-Amps`, desc: `set charging ampere limit`, command: `set_charging_amps&charging_amps` },
 };
-function convertUnixToLocalTime(unixTimestamp, dateFormat = "dd.MM.yyyy HH:mm:ss") {
-    const date = (0, date_fns_1.fromUnixTime)(unixTimestamp);
-    return (0, date_fns_1.format)(date, dateFormat);
+function formatLocalDateTime(date) {
+    if (!Number.isFinite(date.getTime())) {
+        throw new RangeError("Invalid time value");
+    }
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = String(date.getFullYear()).padStart(4, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+    return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
 }
-function calculateEndTimeFromNow(hours, dateFormat = "dd.MM.yyyy HH:mm:ss") {
-    const totalSeconds = hours * 3600;
-    const endTime = (0, date_fns_1.add)(new Date(), { seconds: totalSeconds });
-    return (0, date_fns_1.format)(endTime, dateFormat);
+function convertUnixToLocalTime(unixTimestamp) {
+    return formatLocalDateTime(new Date(unixTimestamp * 1000));
+}
+function calculateEndTimeFromNow(hours, now = new Date()) {
+    return formatLocalDateTime(new Date(now.getTime() + hours * 3_600_000));
 }
 class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
     queryUrl = "";
     geofence;
+    lastRawJson = null;
+    lastLocation = null;
+    lastSpeedKmh = 0;
     constructor(adapter) {
         super(adapter);
         this.queryUrl = "https://www.teslafi.com/feed.php?token=";
         this.geofence = new geofence_1.GeofenceProcessor(adapter);
+    }
+    resetPollCache() {
+        this.lastRawJson = null;
+        this.lastLocation = null;
+        this.lastSpeedKmh = 0;
     }
     SetupCommandStates() {
         if (this.adapter.config.UseCarCommands) {
@@ -286,16 +301,27 @@ class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
         try {
             const encoding = !command && this.adapter.config.UseEncoding === true ? "&encoding=1" : "";
             const getString = `${this.queryUrl}${this.adapter.config.TeslaFiAPIToken}&command=${command}${encoding}`;
-            this.adapter.log.debug(`sending command/request to TeslaFi: ${getString}`);
-            const response = await axiosInstance.get(getString, {
-                transformResponse: r => r,
-                timeout: this.adapter.config.UpdateTimeout,
+            this.adapter.log.debug(`sending command/request to TeslaFi: ${this.queryUrl}***&command=${command}${encoding}`);
+            const configuredTimeout = this.adapter.config.UpdateTimeout;
+            const timeoutMs = Number.isFinite(configuredTimeout) && configuredTimeout > 0 ? configuredTimeout : DEFAULT_UPDATE_TIMEOUT_MS;
+            const response = await fetch(getString, {
+                signal: AbortSignal.timeout(timeoutMs),
             });
-            if (!response.data) {
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}`);
+            }
+            const rawData = await response.text();
+            if (!rawData) {
                 throw new Error(`Empty answer from TeslaFi.`);
             }
-            const result = JSON.parse(response.data);
+            if (!command && this.lastRawJson !== null && rawData === this.lastRawJson) {
+                this.adapter.log.debug(`TeslaFi response unchanged - skipping JSON parse and state updates`);
+                await this.geofence.ProcessGeofences(this.lastLocation, this.lastSpeedKmh);
+                return true;
+            }
+            const result = JSON.parse(rawData);
             if (result.response?.result === "unauthorized") {
+                this.resetPollCache();
                 this.adapter.log.warn(`TeslaFI data read - unauthorized access detected - please verify your API Token`);
                 return false;
             }
@@ -312,7 +338,7 @@ class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
             }
             else {
             }
-            void this.checkAndSetValue(`vehicle-data.rawJSON`, response.data, `JSON raw data from TeslaFi`, `json`);
+            void this.checkAndSetValue(`vehicle-data.rawJSON`, rawData, `JSON raw data from TeslaFi`, `json`);
             for (const [key, value] of Object.entries(result)) {
                 if (key in stVD) {
                     stVD[key].value = value;
@@ -470,65 +496,22 @@ class TeslaFiAPICaller extends projectUtils_1.ProjectUtils {
             if (stVD.steering_wheel_heater.value !== null) {
                 void this.checkAndSetValueNumber(`thermal-state.${stVD.steering_wheel_heater.key}`, parseFloat(stVD.steering_wheel_heater.value), stVD.steering_wheel_heater.desc);
             }
+            if (command) {
+                this.resetPollCache();
+            }
+            else {
+                this.lastRawJson = rawData;
+                this.lastLocation = stVD.location.value;
+                this.lastSpeedKmh = speedKmh;
+            }
             return true;
         }
         catch (error) {
-            this.adapter.log.error(`Error reading TeslaFi data: ${error.message}`);
+            this.resetPollCache();
+            const err = error;
+            const causeDetail = err.cause?.code ? ` (${err.cause.code})` : "";
+            this.adapter.log.error(`Error reading TeslaFi data: ${err.message}${causeDetail}`);
             return false;
-        }
-    }
-    async HandleConnectionError(stError, sOccasion, sErrorOccInt) {
-        if (stError.response) {
-            switch (stError.response.status) {
-                case 401:
-                    this.adapter.log.error(`The TeslaFi API request has not been completed because it lacks valid authentication credentials.`);
-                    this.adapter.log.error(`HTTP error 401 when calling ${sOccasion}!! (e${sErrorOccInt}.0)`);
-                    this.adapter.log.error(`Adapter is shutting down`);
-                    void this.adapter.stop;
-                    break;
-                default:
-                    this.adapter.log.error(`HTTP error ${stError.response.status} when polling ${sOccasion}!! (e${sErrorOccInt}.1)`);
-            }
-        }
-        else if (stError.code) {
-            switch (stError.code) {
-                case "ETIMEDOUT":
-                    this.adapter.log.warn(`Connection timeout error when calling ${sOccasion}`);
-                    this.adapter.log.warn(`Please verify the API Token or adapt your poll interval, (e${sErrorOccInt}.2)`);
-                    break;
-                case "EHOSTUNREACH":
-                    this.adapter.log.warn(`TeslaFi not reachable error when calling ${sOccasion}`);
-                    this.adapter.log.warn(`Please verify your network environment, (e${sErrorOccInt}.2)`);
-                    break;
-                case "ENETUNREACH":
-                    this.adapter.log.warn(`Inverter network not reachable error when calling ${sOccasion}`);
-                    this.adapter.log.warn(`Please verify your network environment, (e${sErrorOccInt}.2)`);
-                    break;
-            }
-        }
-        else {
-            this.adapter.log.error(`Unknown error when calling ${sOccasion}: ${stError.message}`);
-            this.adapter.log.error(`Please verify the API Token or adapt your poll interval, (e${sErrorOccInt}.3)`);
-            if (this.adapter.supportsFeature && this.adapter.supportsFeature("PLUGINS")) {
-                const sentryInstance = this.adapter.getPluginInstance("sentry");
-                if (sentryInstance) {
-                    const oldError = await this.adapter.getStateAsync("LastSentryLoggedError");
-                    if (oldError?.val != stError.message) {
-                        const Sentry = sentryInstance.getSentryObject();
-                        const date = new Date();
-                        Sentry &&
-                            Sentry.withScope((scope) => {
-                                scope.setLevel("info");
-                                scope.setTag("Hour of event", date.getHours());
-                                Sentry.captureMessage(`Catched error: ${stError.message}`, "info");
-                            });
-                        void this.adapter.setState("LastSentryLoggedError", {
-                            val: stError.message,
-                            ack: true,
-                        });
-                    }
-                }
-            }
         }
     }
 }
