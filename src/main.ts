@@ -95,6 +95,7 @@ class TeslaFi extends utils.Adapter {
 			for (const intervalJob of this.intervalList) {
 				this.clearInterval(intervalJob);
 			}
+			this.teslaFiAPICaller.resetPollCache();
 			void this.setState("info.connection", false, true);
 			callback();
 		} catch (e) {
