@@ -124,7 +124,8 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 - (HombachC) less CPU and RAM usage: skip an interval poll while the previous TeslaFi poll is still running, so slow responses no longer stack concurrent requests; car commands are not affected
 - (HombachC) less CPU and RAM usage: skip JSON parsing and state updates when the TeslaFi poll payload is unchanged; replaced `axios` and `date-fns` with native Node.js `fetch` and `Date`
 - (HombachC) less CPU and database load: states are created only once (object cache) and read-only states are only written when their value changes; faster empty check for state reads
-- (HombachC) updated @iobroker/testing to 6.3.4
+- (HombachC) updated iobroker/testing to 6.3.4
+- (HombachC) updated iobroker/adapter-core to 3.5.0
 - (HombachC) updated dependencies
 
 ### 3.1.1 (2026-11-11)
