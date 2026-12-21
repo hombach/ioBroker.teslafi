@@ -15,6 +15,10 @@
 The TeslaFi adapter enables effortless integration of vehicle data from your TeslaFi account into the ioBroker system. Leverage this data to enhance your Tesla experience and optimize home automation workflows.
 
 ## Changelog - OLD CHANGES
+## 3.0.2 (2026-06-19)
+
+- (HombachC) fixed warnings by adapter checker
+
 ## 3.0.1 (2026-06-05)
 
 - (HombachC) upgraded TypeScript to 6.x

@@ -118,8 +118,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 3.1.2 (2026-12-21)
 
 - (HombachC) less CPU and RAM usage: skip an interval poll while the previous TeslaFi poll is still running, so slow responses no longer stack concurrent requests; car commands are not affected
 - (HombachC) less CPU and RAM usage: skip JSON parsing and state updates when the TeslaFi poll payload is unchanged; replaced `axios` and `date-fns` with native Node.js `fetch` and `Date`
@@ -153,10 +152,6 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 - (HombachC) removed unneeded test devDependencies (chai, sinon-chai, proxyquire) and switched tests to Node.js assert
 - (HombachC) updated axios
-
-### 3.0.2 (2026-06-19)
-
-- (HombachC) fixed warnings by adapter checker
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
