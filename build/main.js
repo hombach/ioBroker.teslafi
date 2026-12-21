@@ -93,7 +93,15 @@ class TeslaFi extends utils.Adapter {
                 }
             }
             const jobVehicleData = this.setInterval(async () => {
-                this.log.debug(`Interval job VehicleData - Result: ${await this.teslaFiAPICaller.ReadTeslaFi()}`);
+                try {
+                    const result = await this.teslaFiAPICaller.PollIfIdle();
+                    if (result !== null) {
+                        this.log.debug(`Interval job VehicleData - Result: ${result}`);
+                    }
+                }
+                catch (error) {
+                    this.log.error(this.teslaFiAPICaller.generateErrorMessage(error, `interval poll of data from TeslaFi-Server`));
+                }
             }, Math.min(Math.max(this.config.UpdateInterval, 10), 86400) * 1000);
             if (jobVehicleData != null) {
                 this.intervalList.push(jobVehicleData);
@@ -106,6 +114,7 @@ class TeslaFi extends utils.Adapter {
                 this.clearInterval(intervalJob);
             }
             this.teslaFiAPICaller.resetPollCache();
+            this.teslaFiAPICaller.resetPollInFlight();
             void this.setState("info.connection", false, true);
             callback();
         }
