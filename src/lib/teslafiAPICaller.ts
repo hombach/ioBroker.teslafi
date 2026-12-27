@@ -437,7 +437,16 @@ export class TeslaFiAPICaller extends ProjectUtils {
 				`button.start`,
 				true,
 			);
-			void this.checkAndSetValueBoolean(`commands.${stVCom.auto_conditioning_stop.key}`, false, stVCom.auto_conditioning_stop.desc, `button.start`, true);
+			// forceMode merges the object so existing installations get the corrected role `button.stop` on start.
+			void this.checkAndSetValueBoolean(
+				`commands.${stVCom.auto_conditioning_stop.key}`,
+				false,
+				stVCom.auto_conditioning_stop.desc,
+				`button.stop`,
+				true,
+				false,
+				true,
+			);
 			void this.checkAndSetValueNumber(
 				`commands.${stVCom.set_HVAC_temp.key}`,
 				20,
