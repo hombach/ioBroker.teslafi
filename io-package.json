@@ -219,6 +219,46 @@
         "def": 0
       },
       "native": {}
+    },
+    {
+      "_id": "commands",
+      "type": "channel",
+      "common": {
+        "name": "Commands"
+      },
+      "native": {}
+    },
+    {
+      "_id": "vehicle-data",
+      "type": "channel",
+      "common": {
+        "name": "Vehicle data"
+      },
+      "native": {}
+    },
+    {
+      "_id": "vehicle-state",
+      "type": "channel",
+      "common": {
+        "name": "Vehicle state"
+      },
+      "native": {}
+    },
+    {
+      "_id": "battery-state",
+      "type": "channel",
+      "common": {
+        "name": "Battery state"
+      },
+      "native": {}
+    },
+    {
+      "_id": "thermal-state",
+      "type": "channel",
+      "common": {
+        "name": "Thermal state"
+      },
+      "native": {}
     }
   ]
 }
