@@ -118,8 +118,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 3.1.3 (2026-12-31)
 
 - (HombachC) create the missing parent channels `commands`, `vehicle-data`, `vehicle-state`, `battery-state` and `thermal-state` (ioBroker Admin health check "missingParents") and use the role `button.stop` for `commands.Stop-HVAC`
 - (HombachC) run adapter tests on Ubuntu and Windows only (removed macOS from the GitHub Actions test matrix)
@@ -156,11 +155,6 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 - (HombachC) projectUtils: use extendObject instead of setObject in forceMode so user customizations survive restarts
 - (HombachC) updated dependencies
-
-### 3.0.3 (2026-07-05)
-
-- (HombachC) removed unneeded test devDependencies (chai, sinon-chai, proxyquire) and switched tests to Node.js assert
-- (HombachC) updated axios
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

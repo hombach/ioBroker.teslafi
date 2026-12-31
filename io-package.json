@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "teslafi",
-    "version": "3.1.2",
+    "version": "3.1.3",
     "news": {
+      "3.1.3": {
+        "en": "create the missing parent channels `commands`, `vehicle-data`, `vehicle-state`, `battery-state` and `thermal-state` (ioBroker Admin health check \"missingParents\") and use the role `button.stop` for `commands.Stop-HVAC`\nrun adapter tests on Ubuntu and Windows only (removed macOS from the GitHub Actions test matrix)\nupdated iobroker/adapter-core to 3.6.0\nupdated dependencies\nfixed copyright year",
+        "de": "Erstellen Sie die fehlenden Elternkanäle „commands“, „vehicle data“, „vehicle state“, „battery state“ und „thermal-state“ (ioBroker Admin Health Check „MissingParents“) und verwenden Sie die Rolle „button.stop“ für „commands.stop-HVAC“\nAdaptertests nur auf Ubuntu und Windows ausführen (macOS aus GitHub Actions entfernt)\niobroker/adapter-core auf 3.6.0 aktualisiert\nNeue Abhängigkeiten\nfestes Copyright-Jahr",
+        "ru": "создайте недостающие родительские каналы «команды», «данные автомобиля», «состояние автомобиля», «состояние батареи» и «тепловое состояние» (проверка работоспособности администратора IOBroker «MissingParents») и используйте роль `button.stop` для `Commands.stop-HVAC`\nзапускайте тесты адаптеров только в Ubuntu и Windows (macOS удалена из тестовой матрицы GitHub Actions)\nобновлено ядро iobroker/адаптера до версии 3.6.0\nобновленные зависимости\nфиксированный год авторского права",
+        "pt": "crie os canais pais ausentes `commands`, `vehicle-data`, `vehicle-state`, `battery-state` e `thermal-state` (ioBroker Admin health check “MissingParents”) e use a função `button.stop` para `commands.stop-hvac`\nteste de adaptador somente no Ubuntu e no Windows (removeu o macOS da matriz de GitHub Actions)\natualizou iobroker/adapter-core para 3.6.0\nnovas dependências\nano de copyright fixo",
+        "nl": "maak de ontbrekende ouderkanalen `commands`, `vehicle-data`, `vehicle-state`, `battery-state` en `thermal-state` aan (IOBroker Admin health check „MissingParents”) en gebruik de rol `button.stop` voor `Commands.stop-HVAC`\nvoer adaptertests uit op Ubuntu en Windows (MacOS is verwijderd uit de GitHub Actions-testmatrix)\niobroker/adapter-core bijgewerkt naar 3.6.0\nbijgewerkte afhankelijkheden\nvast auteursrechtjaar",
+        "fr": "créez les canaux parents manquants « command », « vehicle-data », « vehicle-state », « battery-state » et « thermal-state » (test de santé d'IObroker Admin « MissingParents ») et utilisez le rôle « button.stop » pour « Commands.stop-HVAC »\ntester des adaptateurs sur Ubuntu et Windows uniquement (macOS a été retiré de la matrice de tests GitHub Actions)\na mis à jour iobroker/adapter-core en 3.6.0\ndépendances mises à jour\nannée de copyright fixe",
+        "it": "crea i canali principali mancanti `commands`, `vehicle-data`, `vehicle-state`, `battery-state` e `thermal-state` (IOBroker Admin health check «MissingParents») e usa il ruolo `button.stop` per `Commands.stop-HVAC`\nesegue test adattatori solo su Ubuntu e Windows (macOS rimosso dalla matrice GitHub Actions)\niobroker/adapter-core alla 3.6.0\ndipendenze aggiornate\ncopyright fisso",
+        "es": "cree los canales principales que faltan `commands`, `vehicle-data`, `battery-state» y «thermal-state» (control de estado del administrador de IOBroker «MissingParents») y utilice el rol `button.stop` para `commands.stop-HVAC`\nhacer pruebas de adaptadores solo en Ubuntu y Windows (quitó macOS de la matriz de pruebas de GitHub Actions)\nactualizó iobroker/adapter-core a 3.6.0\ndependencias actualizadas\naño fijo de copyright",
+        "pl": "utwórz brakujące kanały nadrzędne `commands`, `vehicle-data`, `vehicle-state`, `battery-state` i `termalny` (kontrola stanu administratora ioBroker „MissingParents”) i użyj roli `button.stop` dla `Commands.stop-HVAC`\nuruchom testy adaptera tylko na Ubuntu i Windows (usunięto macOS z matrycy testowej GitHub Actions)\nzaktualizowano iobroker/adapter-core do wersji 3.6.0\nzaktualizowane zależności\nustalony rok praw autorskich",
+        "uk": "створити відсутні батьківські канали `команди`, `дания` транспортного засоба`, `стана` транспортного засоба`, ``стан батареї` та `тепловий стан` (перевірка працездатності адміністратора IObroker «MissingParents») та використовуйте роль `button.stop` для `Commands.stop-HVAC`\nзапускати тести адаптера лише на Ubuntu та Windows (видалено macOS з тестової матриці дій GitHub)\nоновлений iobroкер/адаптер-ядро до 3.6.0\nоновлені залежності\nфіксований рік авторського права",
+        "zh-cn": "创建缺失的父频道 “命令”、“车辆数据”、“车辆状态”、“电池状态” 和 “散热状态”（IOBroker 管理员运行状况检查 “MissingParents”），并使用 “button.stop” 作为 “commands.stop-HVAC”\n仅在 Ubuntu 和 Windows 上运行适配器测试（从 GitHub Actions 测试矩阵中移除 macOS）\n将 iobroker/adapter-core 更新到 3.6.0\n更新的依赖关系\n固定版权年份"
+      },
       "3.1.2": {
         "en": "less CPU and RAM usage: skip an interval poll while the previous TeslaFi poll is still running, so slow responses no longer stack concurrent requests; car commands are not affected\nless CPU and RAM usage: skip JSON parsing and state updates when the TeslaFi poll payload is unchanged; replaced `axios` and `date-fns` with native Node.js `fetch` and `Date`\nless CPU and database load: states are created only once (object cache) and read-only states are only written when their value changes; faster empty check for state reads\nupdated iobroker/testing to 6.3.4\nupdated iobroker/adapter-core to 3.5.0\nupdated dependencies",
         "de": "weniger CPU- und RAM-Nutzung: Überspringe eine Intervallabfrage, solange die TeslaFI-Umfrage noch läuft, sodass langsame Antworten nicht mehr laufen; Autobefehle\nweniger CPU- und RAM-Nutzung: überspringe JSON-Parsing und Status-Updates bei unveränderter TeslaFI-Umfrage; `axios` und `date-fns` durch native Node.js `fetch` und `Date` ersetzt\nweniger CPU- und Datenbanklast: Status werden nur einmal erstellt (Object-Cache) und nur gelesen, wenn sich ihr Wert ändert; schnellere Leersuche\niobroker/testing auf 6.3.4 aktualisiert\niobroker/adapter-core auf 3.5.0 aktualisiert\nNeue Abhängigkeiten",
@@ -80,19 +93,6 @@
         "pl": "naprawiono ostrzeżenia przez kontroler adaptera",
         "uk": "виправлені попередження за допомогою перевірки адаптерів",
         "zh-cn": "适配器检查器修复了警告"
-      },
-      "3.0.1": {
-        "en": "upgraded TypeScript to 6.x\nfixed warnings by adapter checker\nupdated dependencies",
-        "de": "erweitertes TypeScript auf 6.x\nfeste warnungen durch adapter-checker\naktualisierte abhängigkeiten",
-        "ru": "обновление TypeScript до 6.x\nфиксированные предупреждения от adapter checker\nобновленные зависимости",
-        "pt": "atualizado TypeScript para 6.x\navisos fixos pelo verificador adaptador\ndependências atualizadas",
-        "nl": "opgewaardeerd TypeScript naar 6.x\nvaste waarschuwingen door adaptercontrole\nbijgewerkte afhankelijkheden",
-        "fr": "mis à jour TypeScript vers 6.x\navertissements fixes par adaptateur-vérificateur\ndépendances actualisées",
-        "it": "aggiornato TypeScript a 6.x\navvertenze fisse per adattatore checker\ndipendenze aggiornate",
-        "es": "actualizado TipoScript a 6.x\nadvertencias fijas por adaptador\ndependencias actualizadas",
-        "pl": "uaktualniony TypeScript do 6.x\nstałe ostrzeżenia przez sprawdzacz adaptera\nzaktualizowane zależności",
-        "uk": "оновлений TypeScript до 6.x\nвиправлені попередження за допомогою адаптера\nоновлені залежності",
-        "zh-cn": "升级类型脚本到 6.x\n通过适配器检查器的固定警告\n更新的依赖关系"
       }
     },
     "titleLang": {
